@@ -1,0 +1,24 @@
+digraph A {
+  rankdir=TB; nodesep=0.4; ranksep=0.35; splines=ortho;
+  node [fontname="Liberation Serif", fontsize=15, shape=box, width=4.6];
+  edge [fontname="Liberation Serif", fontsize=14, arrowsize=0.8];
+  s [shape=ellipse, label="Початок", width=1.6];
+  i [shape=parallelogram, label="Введення параметрів TVParams,\nT_mod, T_warm, зерна генератора", width=5.4, height=0.85, fixedsize=true];
+  b [label="Побудова мережі Петрі build_net(prm);\nпочаткове маркірування M0, t := 0"];
+  in0 [label="Вхід маркерів у переходи:\nпоки існує T з X(M, T) = 1 — вибір переходу\nза пріоритетом і ймовірністю, fire_in(t)"];
+  n [label="t_next := min по T, r моментів виходу t_T,r"];
+  d [shape=diamond, label="t_next > T_mod ?", width=2.6, height=1.0];
+  st [label="Збір статистики на інтервалі [t; t_next):\nінтеграли маркірування та зайнятих каналів"];
+  tt [label="Просування часу: t := t_next"];
+  out [label="Вихід маркерів з усіх переходів, для яких t_T,r = t\n(переходи у випадковому порядку), fire_out(t)"];
+  r [label="Обчислення вихідних характеристик summarize(sim)"];
+  o [shape=parallelogram, label="Виведення результатів моделювання", width=5.0, height=0.6, fixedsize=true];
+  e [shape=ellipse, label="Кінець", width=1.6];
+  s -> i -> b -> in0 -> n -> d;
+  d -> st [xlabel="ні "];
+  st -> tt -> out;
+  out -> in0 [constraint=false];
+  d -> r [xlabel=" так"];
+  r -> o -> e;
+  {rank=same; st; r}
+}

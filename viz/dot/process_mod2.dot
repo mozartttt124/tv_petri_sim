@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=LR; splines=polyline; nodesep=0.7; ranksep=0.75; forcelabels=true;
+  node [fontname="Liberation Serif", fontsize=13];
+  edge [fontname="Liberation Serif", fontsize=12, arrowsize=0.8];
+  start [shape=circle, label="", width=0.45, penwidth=1.5, xlabel="Надходження\nтелевізора\nunif(3,5; 7,5) хв"];
+  q1 [shape=box, style="rounded", label="Очікування\nв черзі на контроль", width=1.9];
+  insp [shape=box, style="rounded,bold", label="Заключна перевірка\n(2 контролери,\nunif(6; 12) хв)", width=2.0];
+  gw [shape=diamond, label="X", fontsize=13, width=0.6, height=0.6, fixedsize=true, xlabel="Якість\nналаштування?"];
+  endn [shape=circle, label="", width=0.45, penwidth=3.5, xlabel="Направлення в цех\nупаковування"];
+  q2 [shape=box, style="rounded", label="Очікування\nв черзі на налаштування", width=2.1];
+  adj [shape=box, style="rounded,bold", label="Повторне налаштування\n(1 робітник,\nunif(20; 40) хв)", width=2.2];
+  start -> q1 -> insp -> gw;
+  gw -> endn [label="  якісне\n  (0,85)"];
+  gw -> q2 [label="неякісне\n(0,15)  "];
+  adj -> q2 [dir=back];
+  gw2 [shape=diamond, label="X", fontsize=13, width=0.6, height=0.6, fixedsize=true];
+  end2 [shape=circle, label="", width=0.45, penwidth=3.5, xlabel="Направлення в цех\nупаковування"];
+  gw2 -> adj [dir=back];
+  gw2 -> q1 [label="на контроль (0,6)"];
+  gw2 -> end2 [label="прямо на\nупаковування (0,4)", constraint=false];
+  {rank=same; start; gw2}
+  {rank=same; gw; q2}
+  {rank=same; insp; adj}
+}

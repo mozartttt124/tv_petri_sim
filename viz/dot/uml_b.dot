@@ -1,0 +1,20 @@
+digraph UML {
+  rankdir=LR; nodesep=0.3; ranksep=0.5;
+  node [shape=plaintext, fontname="Liberation Serif", fontsize=17];
+  edge [fontname="Liberation Serif", fontsize=15, arrowsize=0.9];
+  TVParams [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><i>«dataclass»</i><br/><b>TVParams</b></td></tr><hr/>
+    <tr><td align="left">+ arr_a, arr_b: float<br align="left"/>+ insp_a, insp_b: float<br align="left"/>+ adj_a, adj_b: float<br align="left"/>+ p_fail: float<br align="left"/>+ n_controllers, n_adjusters: int<br align="left"/>+ batch: int<br align="left"/>+ p_direct: float<br align="left"/>+ extra_stage: bool<br align="left"/>+ extra_time: float<br align="left"/>+ init_q_insp, init_q_adj: int<br align="left"/></td></tr></table>>];
+  Recorder [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Recorder</b></td></tr><hr/>
+    <tr><td align="left">+ sojourn, busy: list[float]<br align="left"/>+ n_insp, n_adj: list[int]<br align="left"/>+ wait_insp, wait_adj: list[float]<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ on_exit(t, entity)<br align="left"/></td></tr></table>>];
+  tv_model [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><i>«module»</i><br/><b>tv_model</b></td></tr><hr/>
+    <tr><td align="left">+ build_net(prm, rec): PetriNet<br align="left"/>+ run_model(prm, t_mod, t_warm, seed)<br align="left"/>+ summarize(sim): dict<br align="left"/>+ theory(prm): dict<br align="left"/></td></tr></table>>];
+  PetriNet2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4"><tr><td><b>PetriNet</b></td></tr></table>>];
+  Simulator2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4"><tr><td><b>Simulator</b></td></tr></table>>];
+  Entity2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4"><tr><td><b>Entity</b></td></tr></table>>];
+  tv_model -> PetriNet2 [arrowhead=vee, style=dashed, label="«create»"];
+  tv_model -> TVParams [arrowhead=vee, style=dashed, label="«use»"];
+  tv_model -> Recorder [arrowhead=vee, style=dashed, label="«create»"];
+  tv_model -> Simulator2 [arrowhead=vee, style=dashed, label="«use»"];
+  Recorder -> Entity2 [arrowhead=vee, style=dashed, label="«use»"];
+}

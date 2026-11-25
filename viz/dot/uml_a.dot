@@ -1,0 +1,40 @@
+digraph UML {
+  rankdir=BT; nodesep=0.3; ranksep=0.5;
+  node [shape=plaintext, fontname="Liberation Serif", fontsize=17];
+  edge [fontname="Liberation Serif", fontsize=15, arrowsize=0.9];
+  Delay [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3">
+    <tr><td><i>«abstract»</i><br/><b>Delay</b></td></tr><hr/>
+    <tr><td align="left">+ mean: float</td></tr><hr/>
+    <tr><td align="left">+ sample(rng): float<br align="left"/>+ formal_label(): str<br align="left"/>+ editor_label(): str<br align="left"/></td></tr></table>>];
+  Const [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Const</b></td></tr><hr/><tr><td align="left">+ value: float</td></tr></table>>];
+  Unif [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Unif</b></td></tr><hr/><tr><td align="left">+ d: float<br align="left"/>+ s: float<br align="left"/></td></tr><hr/><tr><td align="left">+ from_bounds(a, b)</td></tr></table>>];
+  Exp [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Exp</b></td></tr><hr/><tr><td align="left">+ d: float</td></tr></table>>];
+  Norm [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Norm</b></td></tr><hr/><tr><td align="left">+ d: float<br align="left"/>+ s: float<br align="left"/></td></tr></table>>];
+  Entity [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Entity</b></td></tr><hr/>
+    <tr><td align="left">+ id: int<br align="left"/>+ t_arrival: float<br align="left"/>+ t_exit: float<br align="left"/>+ busy_time: float<br align="left"/>+ n_inspections: int<br align="left"/>+ n_adjustments: int<br align="left"/>+ t_wait_insp: float<br align="left"/>+ t_wait_adj: float<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ sojourn: float</td></tr></table>>];
+  Place [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Place</b></td></tr><hr/>
+    <tr><td align="left">+ name, short: str<br align="left"/>+ entity: bool<br align="left"/>+ sink: bool<br align="left"/>+ items: deque[Entity]<br align="left"/>+ integral: float<br align="left"/>+ max_mark: int<br align="left"/>+ on_enter: callable<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ mark: int<br align="left"/>+ take(k, t): list<br align="left"/>+ put(k, entities, t)<br align="left"/>+ reset()<br align="left"/></td></tr></table>>];
+  Arc [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Arc</b></td></tr><hr/>
+    <tr><td align="left">+ place: Place<br align="left"/>+ k: int<br align="left"/>+ inhibitor: bool<br align="left"/></td></tr></table>>];
+  Transition [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Transition</b></td></tr><hr/>
+    <tr><td align="left">+ name, short: str<br align="left"/>+ delay: Delay<br align="left"/>+ priority: int<br align="left"/>+ prob: float<br align="left"/>+ ins, outs: list[Arc]<br align="left"/>+ channels: list[[t_out, entities]]<br align="left"/>+ integral: float<br align="left"/>+ on_in, on_out: callable<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ buffer: int<br align="left"/>+ is_enabled(): bool<br align="left"/>+ next_time(): float<br align="left"/>+ fire_in(t, rng, new_entity)<br align="left"/>+ fire_out(t, new_entity)<br align="left"/></td></tr></table>>];
+  PetriNet [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>PetriNet</b></td></tr><hr/>
+    <tr><td align="left">+ name: str<br align="left"/>+ places: list[Place]<br align="left"/>+ transitions: list[Transition]<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ place(name)<br align="left"/>+ transition(name)<br align="left"/>+ marking(): list[int]<br align="left"/>+ reset()<br align="left"/></td></tr></table>>];
+  Simulator [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td><b>Simulator</b></td></tr><hr/>
+    <tr><td align="left">+ net: PetriNet<br align="left"/>+ rng: Random<br align="left"/>+ t, t_warm, t_mod: float<br align="left"/>+ trace: list[dict]<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ run(t_mod, t_warm, observe_every, observer)<br align="left"/>- _fire_outputs()<br align="left"/>- _fire_inputs()<br align="left"/>- _choose(enabled): Transition<br align="left"/>- _collect(t0, t1)<br align="left"/>+ new_entity(t): Entity<br align="left"/></td></tr></table>>];
+  Const -> Delay [arrowhead=onormal]; Unif -> Delay [arrowhead=onormal];
+  Exp -> Delay [arrowhead=onormal]; Norm -> Delay [arrowhead=onormal];
+  Transition -> Delay [arrowhead=vee, label=" 1"];
+  Transition -> Arc [dir=back, arrowtail=diamond, label=" 1..*"];
+  Arc -> Place [arrowhead=vee, label=" 1"];
+  Place -> Entity [dir=back, arrowtail=odiamond, label=" 0..*"];
+  PetriNet -> Place [dir=back, arrowtail=diamond, label=" 1..*"];
+  PetriNet -> Transition [dir=back, arrowtail=diamond, label=" 1..*"];
+  Simulator -> PetriNet [arrowhead=vee, label=" 1"];
+  Simulator -> Entity [arrowhead=vee, style=dashed, label=" «create»"];
+}
