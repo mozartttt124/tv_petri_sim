@@ -14,7 +14,7 @@ VARIANTS = {
     "mod3": TVParams(extra_stage=True),
     "mod23": TVParams(p_direct=0.4, extra_stage=True),
 }
-SEEDS = {"base": 100_000, "mod2": 100_000, "mod3": 200_000, "mod23": 300_000}
+SEEDS = {"base": 100_000, "mod2": 150_000, "mod3": 200_000, "mod23": 300_000}
 EPS = {"W_mean": 5.0, "U_ctrl": 0.005, "U_adj": 0.01}
 P_PILOT = 100
 
@@ -80,5 +80,5 @@ def run_series(name: str, prm: TVParams, seed0: int):
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(VARIANTS)
-    for i, n in enumerate(names):
+    for n in names:
         run_series(n, VARIANTS[n], seed0=SEEDS[n])
